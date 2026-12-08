@@ -8,18 +8,18 @@ default:
     @just --list
 
 # Install dependencies
-install-deps:
+@install-deps:
     just install-uv
     just install-mdformat
 alias id := install-deps
 
 # Install mdformat
-install-mdformat:
+@install-mdformat:
     uv tool install mdformat --with mdformat-frontmatter --with mdformat-gfm
 alias im := install-mdformat
 
 # Install uv on macOS and Linux
-install-uv:
+@install-uv:
     curl -LsSf https://astral.sh/uv/install.sh | sh
 alias iu := install-uv
 
