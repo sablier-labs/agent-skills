@@ -9,7 +9,11 @@ Create initial setup for deployed contracts. Includes Init scripts for Flow/Lock
 | Protocol address    | From deployment step                                                                              |
 | ERC20 token address | Ask user (must have mintable token or sufficient balance) or use the one deployed as ERC20 Faucet |
 | PRIVATE_KEY         | Load from `.env` via `source .env`, with `ETH_FROM` set to its address                            |
+| MNEMONIC            | Lockup Init only. Must be in `.env`, with its index 0 address funded for gas                      |
 | RPC                 | Configured in `foundry.toml`                                                                      |
+
+For Lockup, skip steps 1–3. Its Init script mints tokens directly to the broadcaster. Verify that the token allows
+that account to mint before continuing.
 
 ## Step 1: Get Deployer Address
 
@@ -65,6 +69,8 @@ FOUNDRY_PROFILE=optimized forge script scripts/solidity/Init.s.sol:Init \
 ### Lockup Protocol
 
 ```bash
+MNEMONIC="${MNEMONIC:?Load the intended Lockup mnemonic first}" \
+ETH_FROM=0x0000000000000000000000000000000000000000 \
 FOUNDRY_PROFILE=optimized forge script scripts/solidity/Init.s.sol:Init \
   --broadcast \
   --rpc-url <chain_name> \
@@ -74,8 +80,11 @@ FOUNDRY_PROFILE=optimized forge script scripts/solidity/Init.s.sol:Init \
   -vvv
 ```
 
-This script derives the stream recipient from `MNEMONIC`, which `BaseScript` loads only when `ETH_FROM` is unset. Set
-`MNEMONIC` and unset `ETH_FROM` before running it. The broadcaster is then index 0 of the mnemonic.
+Lockup Init uses mnemonic index 0 for the broadcaster and index 1 for the recipient. Load the intended mnemonic into
+the shell beforehand. The command stops if it is missing or empty to prevent fallback to a public test mnemonic.
+
+Keep the inline zero address. Forge can reload an unset `ETH_FROM` from `.env`. The inline value takes precedence,
+so `BaseScript` derives the broadcaster from `MNEMONIC` and remembers the signing key. Omit `--private-key`.
 
 **What Init.s.sol does (Lockup):**
 
