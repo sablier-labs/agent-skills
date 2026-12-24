@@ -7,6 +7,12 @@ description: Write Foundry-based tests and scripts. Trigger phrases - foundry te
 
 Rules and patterns for Foundry tests. Find examples in the actual codebase.
 
+Forge help can print configured keys. To check flags, run the command in a clean environment outside the project so Forge cannot load the project's `.env`.
+
+```bash
+(cd "${TMPDIR:-/tmp}" && env -i HOME="$HOME" PATH="$PATH" forge verify-contract --help)
+```
+
 ## Bundled References
 
 | Reference                              | Content                        | When to Read                   |
