@@ -9,19 +9,23 @@ Gather before deployment:
 | Chain ID           | Ask user if unknown                                       |
 | Deployment type    | `deterministic` (CREATE2) or `non-deterministic` (CREATE) |
 | PRIVATE_KEY        | Must be in `.env`, load with `source .env`                |
+| ETH_FROM           | Address of `PRIVATE_KEY`, also in `.env`                  |
 | RPC endpoint       | Must exist in `foundry.toml` under `[rpc_endpoints]`      |
 | Explorer URL       | Ask user (prefer Etherscan-compatible)                    |
 | @sablier/evm-utils | Run `bun install` to ensure latest                        |
 
+`BaseScript` broadcasts from `ETH_FROM`. When it is unset, the script uses `MNEMONIC` and then a public test mnemonic.
+It never reads `PRIVATE_KEY`, which only signs through `--private-key`.
+
 ## RPC Configuration
 
-If RPC not in `foundry.toml`, configure it:
+If RPC not in `foundry.toml` (`foundry.base.toml` in the EVM monorepo), configure it:
 
 ### Option 1: Routemesh (preferred)
 
 ```bash
 # Construct URL
-RPC_URL="https://lb.routeme.sh/rpc/<CHAIN_ID>/${ROUTEMESH_API_KEY}"
+RPC_URL="https://direct.routeme.sh/rpc/<CHAIN_ID>/${ROUTEMESH_API_KEY}"
 
 # Test connectivity using deployer address
 cast balance $(cast wallet address --private-key $PRIVATE_KEY) --ether --rpc-url $RPC_URL
@@ -73,13 +77,15 @@ FOUNDRY_PROFILE=optimized forge script \
 
 | Protocol | Deterministic                               | Non-deterministic              |
 | -------- | ------------------------------------------- | ------------------------------ |
-| Utils    | `DeployDeterministicComptrollerProxy.s.sol` | `DeployComptrollerProxy.s.sol` |
+| Utils    | See [Comptroller Proxy](#comptroller-proxy) | `DeployComptrollerProxy.s.sol` |
 | Utils    | `DeployDeterministicERC20Faucet.s.sol`      | `DeployERC20Faucet.s.sol`      |
 | Flow     | `DeployDeterministicProtocol.s.sol`         | `DeployProtocol.s.sol`         |
 | Lockup   | `DeployDeterministicProtocol.s.sol`         | `DeployProtocol.s.sol`         |
 | Airdrops | `DeployDeterministicFactories.s.sol`        | `DeployFactories.s.sol`        |
 | Bob      | `DeployDeterministicBob.s.sol`              | `DeployBob.s.sol`              |
 | Bob      | `DeployDeterministicEscrow.s.sol`           | `DeployEscrow.s.sol`           |
+
+The Escrow scripts take the initial trade fee. Use `--sig "run(uint256)" <INITIAL_TRADE_FEE>` for them.
 
 ### Verification Flags
 
@@ -93,18 +99,19 @@ For chains supported by Etherscan, append to the deploy command:
   --etherscan-api-key $ETHERSCAN_API_KEY
 ```
 
-If Foundry does not support the chain natively, use the Etherscan V2 API:
+If Foundry does not support the chain natively, verify after deployment with the
+[Etherscan V2 API](#method-2-etherscan-v2-api-for-unsupported-chains).
+
+#### Routescan-compatible
+
+Avalanche and Chiliz use Routescan, which accepts the Etherscan verifier. Append these flags to the deploy command.
 
 ```bash
-FOUNDRY_PROFILE=optimized forge verify-contract \
-  <CONTRACT_ADDRESS> <CONTRACT_NAME> \
+  --verify \
   --verifier etherscan \
-  --verifier-url "https://api.etherscan.io/v2/api?chainid=<CHAIN_ID>" \
-  --etherscan-api-key $ETHERSCAN_API_KEY \
-  --watch
+  --verifier-url "https://api.routescan.io/v2/network/mainnet/evm/<CHAIN_ID>/etherscan/api" \
+  --etherscan-api-key "verifyContract"
 ```
-
-**Note:** Supported Etherscan chains: https://docs.etherscan.io/supported-chains
 
 #### Blockscout-compatible
 
@@ -113,7 +120,7 @@ For chains using Blockscout explorers, append to the deploy command:
 ```bash
   --verify \
   --verifier blockscout \
-  --verifier-url "${BLOCKSCOUT_URL[$CHAIN]}" \
+  --verifier-url "<VERIFIER_URL>" \
   --etherscan-api-key "verifyContract"
 ```
 
@@ -123,22 +130,21 @@ Or verify after deployment:
 FOUNDRY_PROFILE=optimized forge verify-contract \
   <CONTRACT_ADDRESS> <CONTRACT_NAME> \
   --verifier blockscout \
-  --verifier-url "${BLOCKSCOUT_URL[$CHAIN]}" \
+  --verifier-url "<VERIFIER_URL>" \
   --etherscan-api-key "verifyContract" \
   --watch
 ```
 
 Known Blockscout chains:
 
-| Chain     | Verifier URL                                                       |
-| --------- | ------------------------------------------------------------------ |
-| avalanche | `https://api.snowtrace.io/`                                       |
-| chiliz    | `https://api.routescan.io/v2/network/mainnet/evm/88888/`          |
-| lightlink | `https://phoenix.lightlink.io/api/`                                |
-| mode      | `https://explorer.mode.network/api/`                               |
-| morph     | `https://explorer-api.morphl2.io/api/`                             |
-| sophon    | `https://explorer.sophon.xyz/api/`                                 |
-| superseed | `https://explorer.superseed.xyz/api/`                              |
+| Chain     | Verifier URL                           |
+| --------- | -------------------------------------- |
+| lightlink | `https://phoenix.lightlink.io/api/`    |
+| mode      | `https://explorer.mode.network/api/`   |
+| morph     | `https://explorer-api.morphl2.io/api/` |
+| sophon    | `https://explorer.sophon.xyz/api/`     |
+
+Superseed uses Sourcify. Pass `--verifier sourcify --verifier-url "https://contracts.conduit.xyz"` without an API key.
 
 For other verifiers: https://getfoundry.sh/forge/reference/verify-contract
 
@@ -150,6 +156,19 @@ For other verifiers: https://getfoundry.sh/forge/reference/verify-contract
 | ------------------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | SablierComptroller | Core comptroller contract | Skip if already deployed, this can be verified through `getComptroller` in `BaseScript.sol` in `@sablier/evm-utils`. |
 | ERC20 Faucet       | ERC20 token faucet        | Always deploy                                                                                                        |
+
+#### Comptroller Proxy
+
+Look up the chain in `getComptroller()` in `BaseScript.sol`, then pick the matching script.
+
+| Configured Comptroller                | Script                                | Recipe                       |
+| ------------------------------------- | ------------------------------------- | ---------------------------- |
+| Canonical vanity address without code | `DeployVanityComptrollerProxy.s.sol`  | `just utils::deploy-vanity`  |
+| Chain-specific address without code   | `DeployBespokeComptrollerProxy.s.sol` | `just utils::deploy-bespoke` |
+| Already deployed proxy                | `ValidateExistingComptroller.s.sol`   | `just utils::use-existing`   |
+
+The two deploy recipes broadcast. Confirm that the vanity address still has no code immediately before broadcasting.
+Anyone can deploy that proxy first and initialize it with their own admin.
 
 #### Comptroller Upgrade
 
@@ -179,6 +198,7 @@ previous version.
    ```
 
 The script will:
+
 - Deploy a new `SablierComptroller` implementation
 - Set it as the implementation of the existing proxy (via `Upgrades.upgradeProxy`)
 - Perform storage layout comparison against `SablierComptrollerV10.sol:SablierComptroller`
@@ -189,10 +209,10 @@ The script will:
 
 ### Flow
 
-| Contract          | Description             | Notes                                      |
-| ----------------- | ----------------------- | ------------------------------------------ |
-| FlowNFTDescriptor | NFT metadata renderer   | Skipped if in `NFTDescriptorAddresses.sol` |
-| SablierFlow       | Core streaming contract | Always deploy                              |
+| Contract          | Description             | Notes                                          |
+| ----------------- | ----------------------- | ---------------------------------------------- |
+| FlowNFTDescriptor | NFT metadata renderer   | Skipped if in `FlowNFTDescriptorAddresses.sol` |
+| SablierFlow       | Core streaming contract | Always deploy                                  |
 
 ### Lockup
 
@@ -204,20 +224,21 @@ The script will:
 
 ### Airdrops
 
-| Contract                      | Description                      | Notes         |
-| ----------------------------- | -------------------------------- | ------------- |
-| SablierFactoryMerkleInstant   | Merkle Instant airdrop factory   | Always deploy |
-| SablierFactoryMerkleLL        | Merkle LL airdrop factory        | Always deploy |
-| SablierFactoryMerkleLT        | Merkle LT airdrop factory        | Always deploy |
-| SablierFactoryMerkleVCA       | Merkle VCA airdrop factory       | Always deploy |
-| SablierFactoryMerkleExecute   | Merkle Execute airdrop factory   | Always deploy |
+| Contract                    | Description                    | Notes         |
+| --------------------------- | ------------------------------ | ------------- |
+| SablierFactoryMerkleInstant | Merkle Instant airdrop factory | Always deploy |
+| SablierFactoryMerkleLL      | Merkle LL airdrop factory      | Always deploy |
+| SablierFactoryMerkleLT      | Merkle LT airdrop factory      | Always deploy |
+| SablierFactoryMerkleVCA     | Merkle VCA airdrop factory     | Always deploy |
+| SablierFactoryMerkleExecute | Merkle Execute airdrop factory | Always deploy |
 
 ### Bob
 
-| Contract      | Description     | Notes         |
-| ------------- | --------------- | ------------- |
-| SablierBob    | Bob contract    | Always deploy |
-| SablierEscrow | Escrow contract | Always deploy |
+| Contract           | Description        | Notes                                     |
+| ------------------ | ------------------ | ----------------------------------------- |
+| SablierBob         | Bob contract       | Always deploy                             |
+| SablierLidoAdapter | Lido yield adapter | Deployed with Bob on Ethereum and Sepolia |
+| SablierEscrow      | Escrow contract    | Always deploy                             |
 
 ## Broadcast File Location
 
@@ -303,10 +324,7 @@ Root cause: `node_modules` drift from deployment state causes different compilat
 
 Comptroller uses ERC1967 proxy pattern. Verify **both** contracts:
 
-1. **Find addresses** in broadcast JSON - look for 3 transactions:
-   - Implementation deployment
-   - Proxy deployment
-   - Initialize call
+1. **Find addresses** in the `returns` field of the broadcast JSON, under `implementation` and `proxy`.
 
 2. **Verify implementation**:
 
@@ -320,7 +338,11 @@ Comptroller uses ERC1967 proxy pattern. Verify **both** contracts:
      --watch
    ```
 
-3. **Verify proxy** (use node_modules path):
+3. **Get the proxy constructor args** from its creation code, as shown in
+   [Factory-Created Contract Verification](#factory-created-contract-verification-campaigns). The Comptroller scripts
+   deploy the proxy through a one-time deployer contract.
+
+4. **Verify proxy** (use node_modules path):
 
    ```bash
    FOUNDRY_PROFILE=optimized forge verify-contract \
@@ -329,36 +351,34 @@ Comptroller uses ERC1967 proxy pattern. Verify **both** contracts:
      --verifier etherscan \
      --verifier-url "https://api.etherscan.io/v2/api?chainid=<CHAIN_ID>" \
      --etherscan-api-key $ETHERSCAN_API_KEY \
-     --constructor-args $(cast abi-encode "constructor(address,bytes)" <IMPLEMENTATION_ADDRESS> <INITIALIZE_CALLDATA>) \
+     --constructor-args <EXTRACTED_ARGS> \
      --watch
    ```
 
 ### Factory-Created Contract Verification (Campaigns)
 
-Contracts created via factory (CREATE2) need constructor args extracted from broadcast `initCode`:
+Forge records the creation code of contracts deployed by another contract under `additionalContracts[].initCode`. The
+constructor args follow the Solidity metadata hash in that code.
 
-1. **Get initCode** from broadcast JSON:
+1. **Extract constructor args**:
 
    ```bash
-   jq -r '.transactions[0].transaction.input' broadcast/<Script>/<CHAIN_ID>/run-latest.json > /tmp/initcode.txt
-   ```
+   INIT_CODE=$(jq -r --arg address "<CONTRACT_ADDRESS>" '
+     .transactions[].additionalContracts[]
+     | select((.address | ascii_downcase) == ($address | ascii_downcase))
+     | .initCode
+   ' broadcast/<Script>/<CHAIN_ID>/run-latest.json)
 
-2. **Extract constructor args** (Python):
-
-   ```python
-   data = open('/tmp/initcode.txt').read().strip()
-   # Find Solidity metadata hash ending (0.8.29 example)
-   idx = data.find('64736f6c634300081d0033')
-   if idx != -1:
-       args = data[idx + len('64736f6c634300081d0033'):]
-       print('0x' + args)
+   METADATA_END="64736f6c634300081d0033" # Solidity 0.8.29
+   echo "0x${INIT_CODE##*$METADATA_END}"
    ```
 
    Metadata hash pattern: `64736f6c6343` = "solcC" + version bytes + `0033`
+
    - 0.8.29: `64736f6c634300081d0033`
    - 0.8.28: `64736f6c634300081c0033`
 
-3. **Verify with extracted args**:
+2. **Verify with extracted args**:
 
    ```bash
    FOUNDRY_PROFILE=optimized forge verify-contract \

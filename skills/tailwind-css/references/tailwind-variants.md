@@ -449,7 +449,7 @@ tv(options, config);
 
 - Ensure `twMerge` is enabled and `tailwind-merge` is installed
 - Check class specificity and order
-- Verify Tailwind config includes component files
+- Verify Tailwind scans the component files, and add `@source` for paths outside automatic detection
 
 **TypeScript errors:**
 

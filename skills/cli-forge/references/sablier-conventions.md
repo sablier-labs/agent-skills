@@ -14,7 +14,7 @@ tests/
 │   └── tokens/               # Per-token fork tests (USDC, USDT, DAI)
 └── invariant/
     ├── handlers/             # LockupHandler, FlowHandler
-    └── stores/               # LockupStore, FlowStore
+    └── stores/               # Store.sol
 ```
 
 ______________________________________________________________________
@@ -37,22 +37,22 @@ ______________________________________________________________________
 
 ## Revert Helper Patterns
 
-| Helper                          | Purpose                       |
-| ------------------------------- | ----------------------------- |
-| `expectRevert_Null(callData)`   | Test null stream handling     |
-| `expectRevert_DEPLETEDStatus()` | Test depleted stream handling |
-| `expectRevert_DelegateCall()`   | Test delegate call protection |
+| Helper                                  | Purpose                       |
+| --------------------------------------- | ----------------------------- |
+| `expectRevert_Null(callData)`           | Test null stream handling     |
+| `expectRevert_DEPLETEDStatus(callData)` | Test depleted stream handling |
+| `expectRevert_DelegateCall(callData)`   | Test delegate call protection |
 
 ______________________________________________________________________
 
 ## Sablier BTT Modifiers
 
-| Modifier                   | Purpose                            |
-| -------------------------- | ---------------------------------- |
-| `givenSTREAMINGStatus()`   | Warp to 26% through stream         |
-| `givenNotDEPLETEDStatus()` | Warp to start time                 |
-| `whenStreamCancelable()`   | Document cancelable path (empty)   |
-| `whenStreamTransferable()` | Document transferable path (empty) |
+| Modifier                    | Purpose                            |
+| --------------------------- | ---------------------------------- |
+| `givenSTREAMINGStatus()`    | Warp to 26% through stream         |
+| `givenNotDEPLETEDStatus()`  | Warp to start time                 |
+| `givenCancelableStream()`   | Document cancelable path (empty)   |
+| `givenTransferableStream()` | Document transferable path (empty) |
 
 ______________________________________________________________________
 
@@ -62,18 +62,17 @@ ______________________________________________________________________
 | -------------------------- | --------------------------- |
 | `RecipientGood`            | Returns correct selector    |
 | `RecipientReverting`       | Reverts on hook call        |
-| `RecipientInvalidSelector` | Returns `0xDEADBEEF`        |
+| `RecipientInvalidSelector` | Returns the wrong selector  |
 | `RecipientReentrant`       | Attempts withdrawal reentry |
 
 ______________________________________________________________________
 
 ## Merkle Campaign Mocks
 
-| Mock                                 | Behavior                       |
-| ------------------------------------ | ------------------------------ |
-| `MerkleMock`                         | Returns `true` for IS_SABLIER  |
-| `MerkleMockReverting`                | Reverts on lowerMinFeeUSD      |
-| `MerkleMockWithFalseIsSablierMerkle` | Returns `false` for IS_SABLIER |
+| Mock                  | Behavior                                      |
+| --------------------- | --------------------------------------------- |
+| `MerkleMock`          | Returns `true` for `IS_SABLIER_MERKLE`        |
+| `MerkleMockReverting` | Reverts on `lowerMinFeeUSD` and `setAttestor` |
 
 ______________________________________________________________________
 
@@ -112,7 +111,7 @@ ______________________________________________________________________
 | Invariant                        | Property                    |
 | -------------------------------- | --------------------------- |
 | `invariant_DepositedGteStreamed` | deposited ≥ streamed always |
-| `invariant_WithdrawnLteStreamed` | withdrawn ≤ streamed always |
+| `invariant_StreamedGteWithdrawn` | streamed ≥ withdrawn always |
 
 ______________________________________________________________________
 

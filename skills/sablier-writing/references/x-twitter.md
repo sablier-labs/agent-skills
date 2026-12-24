@@ -102,7 +102,7 @@ Surface a customer win or use case.
 ```text
 TokenSight locked 80% of their token supply in Sablier.
 
-Why? Battle-tested security, great UX, and it's free.
+Why? Battle-tested security, great UX, and low, predictable fees.
 
 "Our decision was driven by Sablier's capability to seamlessly execute our intricate vesting schedule."
 
@@ -248,7 +248,7 @@ Everyone should use Sablier!
 ### Good
 
 ```text
-5 years. Zero hacks. $200M+ TVL.
+6+ years. Zero hacks. $200M+ TVL.
 
 When you're distributing millions in tokens, track record matters.
 ```

@@ -16,11 +16,11 @@ ______________________________________________________________________
 
 ### Time
 
-| Cheatcode              | Usage                |
-| ---------------------- | -------------------- |
-| `vm.warp(timestamp)`   | Set block.timestamp  |
-| `vm.roll(blockNumber)` | Set block.number     |
-| `vm.skip(seconds)`     | Skip forward in time |
+| Cheatcode              | Usage                            |
+| ---------------------- | -------------------------------- |
+| `vm.warp(timestamp)`   | Set block.timestamp              |
+| `vm.roll(blockNumber)` | Set block.number                 |
+| `skip(seconds)`        | Skip forward in time (StdCheats) |
 
 ### Caller
 
@@ -67,8 +67,8 @@ ______________________________________________________________________
 | Cheatcode              | Usage                 |
 | ---------------------- | --------------------- |
 | `vm.label(addr, name)` | Label for traces      |
-| `vm.snapshot()`        | Create state snapshot |
-| `vm.revertTo(id)`      | Revert to snapshot    |
+| `vm.snapshotState()`   | Create state snapshot |
+| `vm.revertToState(id)` | Revert to snapshot    |
 
 ______________________________________________________________________
 

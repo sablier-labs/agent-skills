@@ -37,17 +37,18 @@ ______________________________________________________________________
 | -------------------- | --------------------------------------- |
 | `broadcast` modifier | Wraps `vm.startBroadcast/stopBroadcast` |
 | `broadcaster`        | Address derived from env vars           |
-| Environment vars     | `ETH_FROM`, `MNEMONIC`, `PRIVATE_KEY`   |
 
 ______________________________________________________________________
 
 ## Environment Variables
 
-| Variable      | Purpose               | Priority |
-| ------------- | --------------------- | -------- |
-| `ETH_FROM`    | Explicit broadcaster  | 1st      |
-| `MNEMONIC`    | Derive from HD wallet | 2nd      |
-| `PRIVATE_KEY` | Direct private key    | 3rd      |
+| Variable   | Purpose                         | Priority |
+| ---------- | ------------------------------- | -------- |
+| `ETH_FROM` | Explicit broadcaster            | 1st      |
+| `MNEMONIC` | Derive from HD wallet (index 0) | 2nd      |
+
+`BaseScript` falls back to a public test mnemonic when neither variable is set. It never reads `PRIVATE_KEY`. To sign
+with a raw key, set `ETH_FROM` to its address and pass the key to Forge with `--private-key`.
 
 ______________________________________________________________________
 
@@ -57,16 +58,7 @@ ______________________________________________________________________
 
 ```solidity
 function run() public broadcast returns (ISablierLockup lockup) {
-    lockup = new SablierLockup(initialAdmin, nftDescriptor);
-}
-```
-
-### Deployment with Verification Args
-
-```solidity
-function run() public broadcast returns (ISablierLockup lockup) {
-    lockup = new SablierLockup(initialAdmin, nftDescriptor);
-    // Constructor args for verification logged automatically
+    lockup = new SablierLockup(getComptroller(), nftDescriptor);
 }
 ```
 
@@ -78,11 +70,11 @@ function run()
     broadcast
     returns (
         ISablierLockup lockup,
-        INFTDescriptor nftDescriptor
+        LockupNFTDescriptor nftDescriptor
     )
 {
-    nftDescriptor = new NFTDescriptor();
-    lockup = new SablierLockup(initialAdmin, nftDescriptor);
+    nftDescriptor = new LockupNFTDescriptor();
+    lockup = new SablierLockup(getComptroller(), address(nftDescriptor));
 }
 ```
 
@@ -121,7 +113,14 @@ forge script scripts/solidity/Deploy.s.sol \
 ```bash
 ETH_FROM=0x... forge script scripts/solidity/Deploy.s.sol \
     --rpc-url $RPC_URL \
+    --private-key $PRIVATE_KEY \
     --broadcast
+```
+
+### Resume Failed Verification
+
+```bash
+forge script scripts/solidity/Deploy.s.sol --rpc-url $RPC_URL --resume --verify
 ```
 
 ______________________________________________________________________
@@ -138,26 +137,29 @@ ______________________________________________________________________
 
 ## Best Practices
 
-| Practice                     | Reason                               |
-| ---------------------------- | ------------------------------------ |
-| Always simulate first        | Catch errors before spending gas     |
-| Use `broadcast` modifier     | Consistent transaction handling      |
-| Return deployed addresses    | Enable script composition            |
-| Log constructor args         | Simplify verification                |
-| Use deterministic deployment | Reproducible addresses across chains |
+| Practice                     | Reason                           |
+| ---------------------------- | -------------------------------- |
+| Always simulate first        | Catch errors before spending gas |
+| Use `broadcast` modifier     | Consistent transaction handling  |
+| Return deployed addresses    | Enable script composition        |
+| Log constructor args         | Simplify verification            |
+| Use deterministic deployment | Predictable addresses            |
 
 ______________________________________________________________________
 
 ## Deterministic Deployment
 
-For same address across chains, use CREATE2:
+Deploy through CREATE2 with the `SALT` from `BaseScript`.
 
 ```solidity
-function run() public broadcast returns (address) {
-    bytes32 salt = keccak256("SablierLockup-v1.0.0");
-    return address(new SablierLockup{salt: salt}(admin, nftDescriptor));
+function run() public broadcast returns (SablierLockup lockup) {
+    lockup = new SablierLockup{ salt: SALT }(getComptroller(), nftDescriptor);
 }
 ```
+
+`SALT` encodes the chain ID and the package version, so addresses differ between chains. For the same address on every
+chain, use a salt without the chain ID and identical constructor args. The NFT descriptor scripts do this with
+`bytes32(abi.encodePacked(getVersion()))`.
 
 ______________________________________________________________________
 
@@ -170,19 +172,4 @@ contract InitializeFoo is BaseScript {
         IFoo(foo).setParameter(value);
     }
 }
-```
-
-______________________________________________________________________
-
-## Commands
-
-```bash
-# Simulate deployment
-forge script scripts/solidity/Deploy.s.sol --rpc-url $RPC_URL
-
-# Deploy and verify
-forge script scripts/solidity/Deploy.s.sol --rpc-url $RPC_URL --broadcast --verify
-
-# Resume failed verification
-forge script scripts/solidity/Deploy.s.sol --rpc-url $RPC_URL --resume
 ```

@@ -42,7 +42,8 @@ ______________________________________________________________________
 | ----------------------------- | --------------- |
 | `test_RevertWhen_{Condition}` | Revert on input |
 | `test_RevertGiven_{State}`    | Revert on state |
-| `test_When_{Condition}`       | Success path    |
+| `test_When{Condition}`        | Success path    |
+| `test_Given{State}`           | Success path    |
 
 ### Rules
 
@@ -136,10 +137,10 @@ ______________________________________________________________________
 
 ```bash
 # Simulation
-forge script scripts/Deploy.s.sol --sig "run(...)" ARGS --rpc-url $RPC
+forge script scripts/solidity/Deploy.s.sol --sig "run(...)" ARGS --rpc-url $RPC
 
 # Broadcast
-forge script scripts/Deploy.s.sol --sig "run(...)" ARGS --rpc-url $RPC --broadcast --verify
+forge script scripts/solidity/Deploy.s.sol --sig "run(...)" ARGS --rpc-url $RPC --broadcast --verify
 ```
 
 ______________________________________________________________________
@@ -168,13 +169,12 @@ ______________________________________________________________________
 
 ### Verbosity Levels
 
-| Flag     | Shows                       |
-| -------- | --------------------------- |
-| `-v`     | Logs for failing tests      |
-| `-vv`    | Logs for all tests          |
-| `-vvv`   | Stack traces for failures   |
-| `-vvvv`  | Stack traces + setup traces |
-| `-vvvvv` | Full execution traces       |
+| Flag     | Shows                                                             |
+| -------- | ----------------------------------------------------------------- |
+| `-vv`    | Logs for all tests                                                |
+| `-vvv`   | Execution traces for failing tests                                |
+| `-vvvv`  | Execution traces for all tests and setup traces for failing tests |
+| `-vvvvv` | Execution and setup traces for all tests                          |
 
 ### Console Logging
 
@@ -196,7 +196,7 @@ forge test --match-test test_MyTest -vvvv
 forge test --match-test test_MyTest --gas-report
 
 # Debug in interactive debugger
-forge debug --debug tests/MyTest.t.sol --sig "test_MyTest()"
+forge test --match-test test_MyTest --debug
 
 # Inspect storage layout
 forge inspect MyContract storage-layout
@@ -208,7 +208,7 @@ forge inspect MyContract storage-layout
 2. **Check state with logs** - Add `console2.log` before reverts
 3. **Isolate failures** - Run single test with `--match-test`
 4. **Compare gas** - Use `--gas-report` to spot unexpected costs
-5. **Snapshot comparisons** - Use `vm.snapshot()` / `vm.revertTo()` to isolate state changes
+5. **Snapshot comparisons** - Use `vm.snapshotState()` / `vm.revertToState()` to isolate state changes
 
 ______________________________________________________________________
 

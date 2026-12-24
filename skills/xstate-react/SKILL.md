@@ -92,11 +92,14 @@ function Component() {
 
 ### `useActor`
 
-Subscribe to an existing actor (created outside the component):
+Run any actor logic within a component's lifecycle. `useMachine` is an alias for machines.
+
+`useActor` throws when it receives an existing `ActorRef`. Read an actor created outside the component with
+`useSelector`.
 
 ```typescript
 import { createActor } from "xstate";
-import { useActor } from "@xstate/react";
+import { useSelector } from "@xstate/react";
 import { todoMachine } from "./machines/todoMachine";
 
 // Create actor outside component (e.g., in a module or context)
@@ -104,11 +107,11 @@ const todoActor = createActor(todoMachine);
 todoActor.start();
 
 function TodoApp() {
-  const [state, send] = useActor(todoActor);
+  const todos = useSelector(todoActor, (state) => state.context.todos);
 
   return (
     <ul>
-      {state.context.todos.map((todo) => (
+      {todos.map((todo) => (
         <li key={todo.id}>{todo.text}</li>
       ))}
     </ul>

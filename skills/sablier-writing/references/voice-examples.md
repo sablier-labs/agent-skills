@@ -111,7 +111,7 @@ _Why it works: Direct recommendation, multiple CTAs for different intents._
 ## Recurring Themes
 
 1. **"Low, predictable fees"** — Transparent pricing, senders can cover for recipients
-2. **"Battle-tested"** — Security track record (5+ years, no hacks)
+2. **"Battle-tested"** — Security track record (6+ years, no hacks)
 3. **"Set and forget"** — Automation benefit
 4. **"Long-term alignment"** — Community incentive benefit
 5. **"Prevent dumping"** — Airdrop-specific benefit

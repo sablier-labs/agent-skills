@@ -38,15 +38,6 @@ Introduce new features, products, or major updates.
 - Links to docs, app, demo
 ```
 
-**Example opening:**
-
-```text
-Airstreams. Sounds cool, doesn't it? In this blog post, we're excited to unveil the innovative mechanism we've
-meticulously crafted for the past six months.
-
-Before starting: note that Airstreams is entirely free to use. Zero fees besides gas costs.
-```
-
 **Guidelines:**
 
 - Lead with what users can do, not what we built
@@ -271,26 +262,6 @@ Technical content for developers.
 - Educational: 1000-2500 words
 - Case studies: 600-1000 words
 - Technical deep dives: 1500-3000 words
-
-## Proof Points to Include
-
-When relevant, weave in:
-
-- 6+ years without hacks
-- 530,000+ streams created
-- Major customers (Ethena, Uniswap DAO, Fluid, Maple, Immutable)
-- Low, predictable fees
-- Multiple audits
-- Since 2019
-
-**How to include:**
-
-```text
-Good: "Sablier has been running on mainnet since 2019 without any security incidents—a track record that matters when
-you're distributing millions in tokens."
-
-Bad: "Sablier is the best and most secure platform!!!"
-```
 
 ## SEO Considerations
 

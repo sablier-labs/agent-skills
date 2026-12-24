@@ -21,7 +21,7 @@ type FetchContext = {
   error: string | null;
 };
 
-type FetchEvent = { type: "FETCH"; userId: string } | { type: "RETRY" };
+type FetchEvent = { type: "FETCH"; userId: string };
 
 const userMachine = createMachine({
   types: {} as {
@@ -45,7 +45,7 @@ const userMachine = createMachine({
           return response.json() as Promise<UserData>;
         }),
         input: ({ event }) => ({
-          userId: (event as { userId: string }).userId
+          userId: event.userId
         }),
         onDone: {
           target: "success",
@@ -69,8 +69,7 @@ const userMachine = createMachine({
     },
     error: {
       on: {
-        RETRY: "loading",
-        FETCH: "loading"
+        FETCH: "loading" // Retry by sending FETCH again
       }
     }
   }
@@ -397,7 +396,7 @@ hist: {
 Create dynamic child actors:
 
 ```typescript
-import { createMachine, assign, spawn } from "xstate";
+import { createMachine, assign } from "xstate";
 
 const todoMachine = createMachine({
   // Individual todo logic
@@ -467,26 +466,27 @@ localStorage.setItem("machine-state", JSON.stringify(persistedState));
 Restore from saved state:
 
 ```typescript
+import { useEffect } from "react";
 import { useMachine } from "@xstate/react";
 
 function App() {
   const savedState = localStorage.getItem("machine-state");
   const snapshot = savedState ? JSON.parse(savedState) : undefined;
 
-  const [state, send] = useMachine(machine, {
+  const [state, send, actorRef] = useMachine(machine, {
     snapshot // Rehydrate from saved state
   });
 
   // Save on state changes
   useEffect(() => {
-    const subscription = actor.subscribe((state) => {
+    const subscription = actorRef.subscribe(() => {
       localStorage.setItem(
         "machine-state",
-        JSON.stringify(state.toJSON())
+        JSON.stringify(actorRef.getPersistedSnapshot())
       );
     });
     return () => subscription.unsubscribe();
-  }, []);
+  }, [actorRef]);
 
   return <div>{/* ... */}</div>;
 }
@@ -608,7 +608,7 @@ state.hasTag("loading"); // true for loading OR fetching
 | **Parallel**       | Independent concurrent regions | `type: "parallel"`                 |
 | **History**        | Remember previous state        | `type: "history"`                  |
 | **Child actors**   | Dynamic sub-machines           | `spawn`, `sendTo`                  |
-| **Persistence**    | Save/restore state             | `getPersistedSnapshot`, `toJSON`   |
+| **Persistence**    | Save/restore state             | `getPersistedSnapshot`, `snapshot` |
 | **Delays**         | Time-based transitions         | `after`, `delays`                  |
 | **Testing**        | Wait for state conditions      | `waitFor`                          |
 | **State check**    | Conditional rendering          | `matches`, `hasTag`, `useSelector` |

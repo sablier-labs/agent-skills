@@ -47,6 +47,9 @@ where:
 
 ```bash
 bulloak check --skip-modifiers <path/to/file.tree>
+
+# Check all trees in a directory
+bulloak check --skip-modifiers "./tests/**/*.tree"
 ```
 
 ### Important: Tree Files Should NOT Have Periods
@@ -69,7 +72,7 @@ Tree files should **not** have periods at the end of `it` branches. The `--forma
 ### Structure
 
 ```
-FunctionName_ContractName_Integration_Test
+FunctionName_Integration_Concrete_Test
 ├── condition1
 │  └── outcome1
 └── condition2
@@ -102,7 +105,7 @@ For examples, see [`./references/examples.md`](./references/examples.md).
 ## Rules
 
 1. The test file must be placed in the `tests/integration/concrete/{function}` directory.
-2. The directory name must use `-` format. For example, if the function name is `createFlowStream`, the corrresponding
+2. The directory name must use `-` format. For example, if the function name is `createFlowStream`, the corresponding
    test tree and test file must be placed in the `tests/integration/concrete/create-flow-stream` directory.
 3. The tree file name must be `{function}.tree`.
 4. The test file name must be `{function}.t.sol`.
@@ -118,19 +121,12 @@ Location for tree file: `tests/integration/concrete/{function-name}/{functionNam
 
 ### 2. Generate Test Scaffold
 
-```bash
-bulloak scaffold -w --skip-modifiers --format-descriptions <path/to/file.tree>
-```
-
-This generates a `.t.sol` file.
+Run the `bulloak scaffold` command from [Commands](#commands). It writes a `.t.sol` file next to the tree.
 
 ### 3. Check Tree-Test Alignment
 
-```bash
-bulloak check --skip-modifiers <path/to/file.tree>
-```
-
-If it returns false, your repo agent will look into it and fix the issues.
+Run the `bulloak check` command from [Commands](#commands). It exits with a nonzero status when the test and the tree
+differ. Fix the mismatch and run it again.
 
 ## Best Practices
 
@@ -189,7 +185,7 @@ For success cases, enumerate all side effects:
    └── it should emit {Transfer}, {Withdraw} and {MetadataUpdate} events
 ```
 
-Put events in parenthesis: {EventName}.
+Put event names in braces, as in `{EventName}`.
 
 ### 5. Don't Add a Modifier with the Same Name as the Function
 
@@ -216,16 +212,6 @@ Child branch symbols (├/└) must align with the **tail** of parent's `└─�
 └── when withdrawal address not zero
    ├── when withdrawal address not owner    ✓ Correct (3 spaces)
    │  └── when caller sender
-```
-
-## Running Bulloak
-
-```bash
-# Scaffold tests from tree
-bulloak scaffold -w --skip-modifiers --format-descriptions <path/to/file.tree>
-
-# Check all trees in a directory
-bulloak check --skip-modifiers tests/**/*.tree
 ```
 
 ## Full Documentation

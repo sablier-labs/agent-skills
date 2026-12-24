@@ -8,7 +8,7 @@ Create initial setup for deployed contracts. Includes Init scripts for Flow/Lock
 | ------------------- | ------------------------------------------------------------------------------------------------- |
 | Protocol address    | From deployment step                                                                              |
 | ERC20 token address | Ask user (must have mintable token or sufficient balance) or use the one deployed as ERC20 Faucet |
-| PRIVATE_KEY         | Load from `.env` via `source .env`                                                                |
+| PRIVATE_KEY         | Load from `.env` via `source .env`, with `ETH_FROM` set to its address                            |
 | RPC                 | Configured in `foundry.toml`                                                                      |
 
 ## Step 1: Get Deployer Address
@@ -42,7 +42,7 @@ cast send <TOKEN_ADDRESS> "mint(address,uint256)" <DEPLOYER_ADDRESS> 10000000000
 ### Flow Protocol
 
 ```bash
-FOUNDRY_PROFILE=optimized forge script scripts/Init.s.sol:Init \
+FOUNDRY_PROFILE=optimized forge script scripts/solidity/Init.s.sol:Init \
   --broadcast \
   --rpc-url <chain_name> \
   --private-key $PRIVATE_KEY \
@@ -60,7 +60,7 @@ FOUNDRY_PROFILE=optimized forge script scripts/Init.s.sol:Init \
 4. Pauses streams #2 and #3
 5. Refunds 0.1 tokens from stream #1
 6. Restarts stream #3 with new rate
-7. Voids stream #7
+7. Voids stream #10
 
 ### Lockup Protocol
 
@@ -68,23 +68,25 @@ FOUNDRY_PROFILE=optimized forge script scripts/Init.s.sol:Init \
 FOUNDRY_PROFILE=optimized forge script scripts/solidity/Init.s.sol:Init \
   --broadcast \
   --rpc-url <chain_name> \
-  --private-key $PRIVATE_KEY \
   --sig "run(address,address)" \
   <LOCKUP_ADDRESS> \
   <TOKEN_ADDRESS> \
   -vvv
 ```
 
+This script derives the stream recipient from `MNEMONIC`, which `BaseScript` loads only when `ETH_FROM` is unset. Set
+`MNEMONIC` and unset `ETH_FROM` before running it. The broadcaster is then index 0 of the mnemonic.
+
 **What Init.s.sol does (Lockup):**
 
-- Creates various stream types (Linear with `granularity`, Dynamic, Tranched)
-- Tests different cliff configurations
-- Creates cancelable and non-cancelable streams
+1. Mints the tokens to the broadcaster and approves the Lockup contract
+2. Creates 7 Linear streams with different cliffs and durations
+3. Renounces stream #5 and cancels stream #6
+4. Creates one Dynamic stream and one Tranched stream
 
 ## Notes
 
 - **Idempotency warning:** Re-running will fail if streams already modified (paused/voided)
-- Script location varies: `scripts/Init.s.sol` or `scripts/solidity/Init.s.sol`
 - Check the actual script for exact signature if it differs
 
 ## Airdrops Protocol
@@ -93,13 +95,13 @@ Airdrops uses campaign creation scripts instead of Init scripts.
 
 ### Campaign Scripts
 
-| Script                       | Function Signature                                                         | Description            |
-| ---------------------------- | -------------------------------------------------------------------------- | ---------------------- |
-| `CreateMerkleInstant.s.sol`  | `run(SablierFactoryMerkleInstant factory)`                                 | Instant token airdrops |
-| `CreateMerkleLL.s.sol`       | `run(SablierFactoryMerkleLL factory, ISablierLockup lockup, IERC20 token)` | Linear vesting         |
-| `CreateMerkleLT.s.sol`       | `run(SablierFactoryMerkleLT factory, ISablierLockup lockup, IERC20 token)` | Tranched vesting       |
-| `CreateMerkleVCA.s.sol`      | `run(SablierFactoryMerkleVCA factory)`                                     | VCA vesting            |
-| `CreateMerkleExecute.s.sol`  | `run(SablierFactoryMerkleExecute factory)`                                 | Execute on claim       |
+| Script                      | Function Signature                                                         | Description            |
+| --------------------------- | -------------------------------------------------------------------------- | ---------------------- |
+| `CreateMerkleInstant.s.sol` | `run(SablierFactoryMerkleInstant factory)`                                 | Instant token airdrops |
+| `CreateMerkleLL.s.sol`      | `run(SablierFactoryMerkleLL factory, ISablierLockup lockup, IERC20 token)` | Linear vesting         |
+| `CreateMerkleLT.s.sol`      | `run(SablierFactoryMerkleLT factory, ISablierLockup lockup, IERC20 token)` | Tranched vesting       |
+| `CreateMerkleVCA.s.sol`     | `run(SablierFactoryMerkleVCA factory)`                                     | VCA vesting            |
+| `CreateMerkleExecute.s.sol` | `run(SablierFactoryMerkleExecute factory)`                                 | Execute on claim       |
 
 ### Pre-Deployment Configuration
 
@@ -158,37 +160,8 @@ FOUNDRY_PROFILE=optimized forge script scripts/solidity/CreateMerkleLL.s.sol:Cre
 
 ### Verify Campaign Contracts
 
-Campaigns are created via factory (CREATE2). Constructor args are embedded in the factory call's `initCode`.
-
-1. **Extract initCode from broadcast**:
-
-   ```bash
-   jq -r '.transactions[0].transaction.input' \
-     broadcast/CreateMerkleInstant.s.sol/<CHAIN_ID>/run-latest.json > /tmp/initcode.txt
-   ```
-
-2. **Find constructor args** (after Solidity metadata hash):
-
-   ```python
-   data = open('/tmp/initcode.txt').read().strip()
-   idx = data.find('64736f6c634300081d0033')  # Solidity 0.8.29
-   if idx != -1:
-       args = data[idx + len('64736f6c634300081d0033'):]
-       print('0x' + args)
-   ```
-
-3. **Verify**:
-
-   ```bash
-   FOUNDRY_PROFILE=optimized forge verify-contract \
-     <CAMPAIGN_ADDRESS> \
-     src/SablierMerkleInstant.sol:SablierMerkleInstant \
-     --verifier etherscan \
-     --verifier-url "https://api.etherscan.io/v2/api?chainid=<CHAIN_ID>" \
-     --etherscan-api-key $ETHERSCAN_API_KEY \
-     --constructor-args <EXTRACTED_ARGS> \
-     --watch
-   ```
+Campaigns are created via factory (CREATE2). Follow
+[Factory-Created Contract Verification](./deploy.md#factory-created-contract-verification-campaigns).
 
 ### Notes
 

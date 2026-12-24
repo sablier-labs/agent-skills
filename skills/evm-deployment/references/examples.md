@@ -36,7 +36,7 @@ Error: Bytecode does not match
 
 ```bash
 # Find deployment commit from SDK broadcast
-cat ../sdk/deployments/airdrops/v1.4/broadcasts/monad.json | jq -r '.commit'
+jq -r '.commit' ../sdk/deployments/airdrops/v2.0/broadcasts/monad.json
 # Output: cec949f
 
 # Checkout and reinstall
@@ -50,14 +50,15 @@ FOUNDRY_PROFILE=optimized forge verify-contract ...
 
 ## Proxy Pattern Verification (Utils — Comptroller)
 
-Comptroller (Utils protocol) uses ERC1967 proxy. The broadcast shows 3 transactions:
+Comptroller (Utils protocol) uses ERC1967 proxy. The v1.0 broadcast on Monad shows 3 transactions, and the last one
+calls `initialize`.
 
 ```json
 {
   "transactions": [
     { "contractName": "SablierComptroller", "contractAddress": "0x53de3a..." },
     { "contractName": "ERC1967Proxy", "contractAddress": "0x0000008A..." },
-    { "contractName": null, "function": "initialize(address)" }
+    { "contractName": "ERC1967Proxy", "transactionType": "CALL" }
   ]
 }
 ```
@@ -77,13 +78,10 @@ FOUNDRY_PROFILE=optimized forge verify-contract \
 **Verify Proxy:**
 
 ```bash
-# Get initialize calldata from broadcast
-INIT_CALLDATA=$(jq -r '.transactions[2].transaction.input' broadcast/.../run-latest.json)
-
-# Encode constructor args
+# The proxy was deployed with empty data and initialized in a separate call
 CONSTRUCTOR_ARGS=$(cast abi-encode "constructor(address,bytes)" \
   0x53de3a712d2b6657e92fa2452d58a6b823f86920 \
-  $INIT_CALLDATA)
+  0x)
 
 FOUNDRY_PROFILE=optimized forge verify-contract \
   0x0000008ABbFf7a84a2fE09f9A9b74D3BC2072399 \
@@ -134,27 +132,8 @@ FOUNDRY_PROFILE=optimized forge script \
 
 ## Factory-Created Contract Verification
 
-Campaigns are deployed via factory using CREATE2. Constructor args are embedded in `initCode`.
-
-### Extract Constructor Args
-
-```bash
-# Get initCode from broadcast
-jq -r '.transactions[0].transaction.input' \
-  broadcast/CreateMerkleInstant.s.sol/143/run-latest.json > /tmp/initcode.txt
-```
-
-```python
-# Python script to extract args
-data = open('/tmp/initcode.txt').read().strip()
-# Solidity 0.8.29 metadata hash ending
-idx = data.find('64736f6c634300081d0033')
-if idx != -1:
-    args = data[idx + len('64736f6c634300081d0033'):]
-    print('0x' + args)
-```
-
-### Verify Campaign
+Campaigns are deployed via factory using CREATE2. Extract the constructor args as shown in
+[Factory-Created Contract Verification](./deploy.md#factory-created-contract-verification-campaigns), then verify.
 
 ```bash
 FOUNDRY_PROFILE=optimized forge verify-contract \

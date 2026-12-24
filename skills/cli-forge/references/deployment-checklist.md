@@ -16,7 +16,7 @@ Pre-mainnet deployment checklist for Sablier contracts.
 ### Security
 
 - [ ] Audit completed and findings addressed
-- [ ] Pre-audit checklist passed (see `pre-audit-checklist.md`)
+- [ ] Pre-audit checklist passed (see the `audit` skill in the EVM monorepo)
 - [ ] Access control verified for all admin functions
 - [ ] Pausability/emergency mechanisms tested (if applicable)
 
@@ -25,7 +25,7 @@ Pre-mainnet deployment checklist for Sablier contracts.
 - [ ] Constructor arguments documented
 - [ ] Environment variables set:
   - [ ] `RPC_URL` for target network
-  - [ ] `PRIVATE_KEY` or `MNEMONIC` for deployer
+  - [ ] `MNEMONIC` or `ETH_FROM` for the deployer (see [Environment Variables](./deployment-scripts.md#environment-variables))
   - [ ] `ETHERSCAN_API_KEY` for verification
 - [ ] Deployer address has sufficient ETH for gas
 
@@ -113,16 +113,8 @@ ______________________________________________________________________
 
 ## Deterministic Deployment
 
-For same address across chains:
-
-### CREATE2 with Salt
-
-```solidity
-function run() public broadcast returns (address) {
-    bytes32 salt = keccak256("SablierLockup-v2.0.0");
-    return address(new SablierLockup{salt: salt}(admin, nftDescriptor));
-}
-```
+See [Deterministic Deployment](./deployment-scripts.md#deterministic-deployment) for the salt rules. Record the
+expected address for each chain before broadcasting.
 
 ### Verification
 
@@ -230,5 +222,5 @@ forge script ... --broadcast      # Deploy
 forge verify-contract ...         # Manual verification if needed
 
 # Verification retry
-forge script scripts/solidity/Deploy.s.sol --rpc-url $RPC_URL --resume
+forge script scripts/solidity/Deploy.s.sol --rpc-url $RPC_URL --resume --verify
 ```

@@ -161,7 +161,6 @@ Tailwind v4 exposes theme values as CSS variables:
 ```css
 .custom-element {
   background: var(--color-red-500);
-  padding: var(--spacing-4);
   border-radius: var(--radius-lg);
 }
 ```

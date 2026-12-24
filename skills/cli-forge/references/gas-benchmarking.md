@@ -20,7 +20,7 @@ FOUNDRY_PROFILE=optimized forge snapshot --snap .gas-snapshot-optimized
 # Compare against baseline
 forge snapshot --diff .gas-snapshot
 
-# Check for regressions (fails if any test uses more gas)
+# Fail when gas usage does not match the baseline (add --tolerance <PERCENT> to allow drift)
 forge snapshot --check .gas-snapshot
 ```
 
@@ -52,9 +52,11 @@ forge test --gas-report
 ### Filtered Report
 
 ```bash
-# Only show gas for specific contracts
-forge test --gas-report --match-contract "SablierLockup"
+# Only run specific test contracts
+forge test --gas-report --match-contract "Withdraw_Integration_Concrete_Test"
 ```
+
+Set `gas_reports` in `foundry.toml` to limit which contracts appear in the report.
 
 ### Report Format
 
@@ -165,9 +167,9 @@ ______________________________________________________________________
 #!/bin/bash
 # .git/hooks/pre-commit
 
-# Check for gas regressions
+# Check for gas changes
 if ! forge snapshot --check .gas-snapshot 2>/dev/null; then
-    echo "⚠️  Gas regression detected. Run 'forge snapshot' to update baseline."
+    echo "⚠️  Gas change detected. Run 'forge snapshot' to update baseline."
     # exit 1  # Uncomment to block commit
 fi
 ```
@@ -242,7 +244,7 @@ ______________________________________________________________________
 # Snapshot operations
 forge snapshot                        # Create/update snapshot
 forge snapshot --diff .gas-snapshot   # Compare to baseline
-forge snapshot --check .gas-snapshot  # Fail if regression
+forge snapshot --check .gas-snapshot  # Fail if gas usage changed
 
 # Gas reporting
 forge test --gas-report               # Function-level report
@@ -250,5 +252,5 @@ forge test --gas-report --json        # JSON output for CI
 
 # Profiling
 forge test --match-test <name> -vvvv  # Detailed trace
-forge debug --debug <test>            # Interactive debugger
+forge test --match-test <name> --debug # Interactive debugger
 ```

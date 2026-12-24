@@ -337,8 +337,7 @@ ul {
 2. **Redundant breakpoint classes** - Only specify changes
 3. **Space utilities in flex/grid** - Always use gap
 4. **Leading utilities** - Use line-height modifiers like `text-sm/6`
-5. **Arbitrary values** - Use the design scale
-6. **@apply directive** - Use components or CSS variables
-7. **min-h-screen on mobile** - Use min-h-dvh
-8. **Separate width/height** - Use size utilities when equal
-9. **Arbitrary values** - Always use Tailwind's predefined scale whenever possible (e.g., use `ml-4` over `ml-[16px]`)
+5. **@apply directive** - Use components or CSS variables
+6. **min-h-screen on mobile** - Use min-h-dvh
+7. **Separate width/height** - Use size utilities when equal
+8. **Arbitrary values** - Always use Tailwind's predefined scale whenever possible (e.g., use `ml-4` over `ml-[16px]`)

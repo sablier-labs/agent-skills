@@ -5,16 +5,19 @@ skill.
 
 ## Sablier Test Directory Structure
 
-"tests/integration/concrete/{function-name}/{functionName}.tree"
+Trees live at `tests/integration/concrete/{function-name}/{functionName}.tree`. Packages that split tests by contract or
+model add one directory level, as Lockup does.
 
 ```
-FunctionName_Integration_Concrete_Test
-├── withdraw/
-│  ├── withdraw.tree
-│  └── withdraw.t.sol
-├── create-with-timestamps-ll/
-│  ├── createWithTimestampsLL.tree
-│  └── createWithTimestampsLL.t.sol
+lockup/tests/integration/concrete/
+├── lockup/
+│  └── withdraw/
+│     ├── withdraw.tree
+│     └── withdraw.t.sol
+├── lockup-linear/
+│  └── create-with-timestamps-ll/
+│     ├── createWithTimestampsLL.tree
+│     └── createWithTimestampsLL.t.sol
 └── ...
 ```
 
@@ -24,9 +27,9 @@ FunctionName_Integration_Concrete_Test
 | -------------------- | --------------------------- |
 | Stream doesn't exist | `given null`                |
 | Stream exists        | `given not null`            |
-| Stream depleted      | `given stream depleted`     |
-| Stream not depleted  | `given stream not depleted` |
-| Stream cancelable    | `given stream cancelable`   |
+| Stream depleted      | `given DEPLETED status`     |
+| Stream not depleted  | `given not DEPLETED status` |
+| Stream cancelable    | `given cancelable stream`   |
 | Caller is sender     | `when caller sender`        |
 | Caller is recipient  | `when caller recipient`     |
 | Caller is unknown    | `when caller unknown`       |
@@ -74,7 +77,7 @@ FunctionName_Integration_Concrete_Test
 └── it should claim
    ├── it should mark the index as claimed
    ├── it should create the lockup stream
-   └── it should emit {Claim} event
+   └── it should emit a {ClaimLLWithVesting} event
 ```
 
 ## Sablier State Condition Order
@@ -89,9 +92,9 @@ FunctionName_Integration_Concrete_Test
    ├── given null
    │  └── it should revert
    └── given not null
-      ├── given stream depleted
+      ├── given DEPLETED status
       │  └── it should revert
-      └── given stream not depleted
+      └── given not DEPLETED status
          ├── when caller unknown
          │  └── it should revert
          └── when caller authorized
@@ -104,14 +107,14 @@ When testing model-specific behavior (Linear, Dynamic, Tranched):
 
 ```
 StreamedAmountOf_Integration_Concrete_Test
-├── given model LL
+├── given linear model
 │  ├── when current time before cliff
 │  │  └── it should return zero
 │  └── when current time after cliff
 │     └── it should return correct streamed amount
-├── given model LD
+├── given dynamic model
 │  └── ...
-└── given model LT
+└── given tranched model
    └── ...
 ```
 
@@ -152,9 +155,9 @@ Withdraw_Lockup_PriceGated_Integration_Concrete_Test
 ## Running Bulloak in Sablier Repos
 
 ```bash
-# Scaffold tests in monorepo
+# Check that all trees in a monorepo package match their tests
 just <package>::test-bulloak
 
-# Or directly
-bulloak scaffold -wf --skip-modifiers --format-descriptions lockup/tests/integration/concrete/withdraw/withdraw.tree
+# Scaffold a new test. Do not add `-f`, which discards implemented test bodies
+bulloak scaffold -w --skip-modifiers --format-descriptions flow/tests/integration/concrete/withdraw/withdraw.tree
 ```

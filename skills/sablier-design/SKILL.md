@@ -35,11 +35,11 @@ Then implement working code in React that is:
 
 Focus on:
 
-- **Typography**: Use **Urbanist** as the primary font family (already defined in `@shared/theme/sablier.css`).
-  **Roboto** works as an alternative. Leverage the theme's font size tokens and letter spacing for consistency.
-- **Color & Theme**: Leverage the existing Sablier theme (`@shared/theme/sablier.css`) with its signature
-  orange-to-yellow gradient, dark surfaces, and blue/purple accents. Sablier is dark-theme native. Use the theme's color
-  tokens for consistency.
+- **Typography**: Use **Urbanist** as the primary font family (already defined in `core/isomorphic/theme/sablier.css` in
+  the `sablier-labs/ui` repository). **Roboto** works as an alternative. Leverage the theme's font size tokens and
+  letter spacing for consistency.
+- **Color & Theme**: Leverage the existing Sablier theme in the same file with its signature orange-to-yellow gradient,
+  dark surfaces, and blue/purple accents. Sablier is dark-theme native. Use the theme's color tokens for consistency.
 - **Motion**: Use animations for effects and micro-interactions. Prioritize CSS-only solutions for HTML. Use Motion
   library for React when available. Focus on high-impact moments: one well-orchestrated page load with staggered reveals
   (animation-delay) creates more delight than scattered micro-interactions. Use scroll-triggering and hover states that

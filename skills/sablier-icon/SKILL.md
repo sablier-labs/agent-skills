@@ -128,25 +128,14 @@ If the user passes `--format png` or `--format jpg`:
 3. Use `rsvg-convert` for SVG→PNG (it correctly renders CSS gradients, unlike ImageMagick's SVG renderer which produces grayscale)
 4. For JPG, convert the PNG with `magick` (verify availability: `command -v magick >/dev/null 2>&1`)
 
-**Gradient mode** (from `icon.svg`, viewBox 189.9×236.73):
+The commands are the same for gradient and flat mode. The width follows the viewBox, ≈821px for `icon.svg` and ≈823px
+for `icon-white.svg`.
 
 ```bash
-# PNG (transparent background, 1024px height, width auto-computed from aspect ratio ≈822px)
+# PNG (transparent background, 1024px height)
 rsvg-convert -h 1024 "<input>.svg" -o "<output>.png"
 
 # JPG (dark background since JPG has no transparency) — render PNG first, then convert
-rsvg-convert -h 1024 "<input>.svg" -o "<output>.tmp.png"
-magick "<output>.tmp.png" -background "#14161f" -flatten "<output>.jpg"
-rm "<output>.tmp.png"
-```
-
-**Flat mode** (from `icon-white.svg`, viewBox 386×480):
-
-```bash
-# PNG (transparent background, explicit height, width auto-computed ≈824px)
-rsvg-convert -h 1024 "<input>.svg" -o "<output>.png"
-
-# JPG (dark background)
 rsvg-convert -h 1024 "<input>.svg" -o "<output>.tmp.png"
 magick "<output>.tmp.png" -background "#14161f" -flatten "<output>.jpg"
 rm "<output>.tmp.png"

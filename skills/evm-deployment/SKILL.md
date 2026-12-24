@@ -71,27 +71,19 @@ Creates initial setup for deployed contracts:
 
 Track and carry forward between steps:
 
-| State              | Source                                   |
-| ------------------ | ---------------------------------------- |
-| Protocol name      | Detected from `package.json`             |
-| Chain ID           | From deployment or user input            |
-| Chain name         | Lowercase (e.g., `ethereum`, `arbitrum`) |
-| Deployment type    | `deterministic` or `non-deterministic`   |
-| Contract addresses | From broadcast JSON `returns` field      |
-| Block number       | From deployment receipt (hex → decimal)  |
-| SDK version        | From `package.json` version              |
+| State              | Source                                  |
+| ------------------ | --------------------------------------- |
+| Protocol name      | Detected from `package.json`            |
+| Chain ID           | From deployment or user input           |
+| Chain name         | Foundry RPC alias (e.g., `ethereum`)    |
+| Deployment type    | `deterministic` or `non-deterministic`  |
+| Contract addresses | From broadcast JSON `returns` field     |
+| Block number       | From deployment receipt (hex → decimal) |
+| SDK version        | From `package.json` version             |
 
 ## Protocol-Specific Scripts
 
-| Protocol | Deterministic Script                        | Non-deterministic Script       |
-| -------- | ------------------------------------------- | ------------------------------ |
-| Utils    | `DeployDeterministicComptrollerProxy.s.sol` | `DeployComptrollerProxy.s.sol` |
-| Utils    | `DeployDeterministicERC20Faucet.s.sol`      | `DeployERC20Faucet.s.sol`      |
-| Flow     | `DeployDeterministicProtocol.s.sol`         | `DeployProtocol.s.sol`         |
-| Lockup   | `DeployDeterministicProtocol.s.sol`         | `DeployProtocol.s.sol`         |
-| Airdrops | `DeployDeterministicFactories.s.sol`        | `DeployFactories.s.sol`        |
-| Bob      | `DeployDeterministicBob.s.sol`              | `DeployBob.s.sol`              |
-| Bob      | `DeployDeterministicEscrow.s.sol`           | `DeployEscrow.s.sol`           |
+See [Script Names by Protocol](./references/deploy.md#script-names-by-protocol).
 
 ## Output Summary
 
@@ -108,12 +100,12 @@ After completion, provide:
 
 When deploying Airdrops test data, campaigns are created via factory:
 
-| Factory                        | Campaign Contract       |
-| ------------------------------ | ----------------------- |
-| `SablierFactoryMerkleInstant`  | `SablierMerkleInstant`  |
-| `SablierFactoryMerkleLL`       | `SablierMerkleLL`       |
-| `SablierFactoryMerkleLT`       | `SablierMerkleLT`       |
-| `SablierFactoryMerkleVCA`      | `SablierMerkleVCA`      |
-| `SablierFactoryMerkleExecute`  | `SablierMerkleExecute`  |
+| Factory                       | Campaign Contract      |
+| ----------------------------- | ---------------------- |
+| `SablierFactoryMerkleInstant` | `SablierMerkleInstant` |
+| `SablierFactoryMerkleLL`      | `SablierMerkleLL`      |
+| `SablierFactoryMerkleLT`      | `SablierMerkleLT`      |
+| `SablierFactoryMerkleVCA`     | `SablierMerkleVCA`     |
+| `SablierFactoryMerkleExecute` | `SablierMerkleExecute` |
 
 Campaign addresses are returned in broadcast `returns` field, not `contractAddress`.

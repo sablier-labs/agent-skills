@@ -79,7 +79,7 @@ halmos
 # Run specific test with higher loop bound
 halmos --function check_ValueConservation --loop 10
 
-# With contract size limit
+# With a custom solver timeout for assertions
 halmos --solver-timeout-assertion 60000
 
 # Generate counterexample
@@ -236,7 +236,7 @@ ______________________________________________________________________
 Add to QA phase:
 
 ```bash
-# After step 8 (static analysis), before step 9 (gas regression)
+# Run after static analysis
 halmos --function "check_*" --loop 5
 
 # For mainnet deployment (optional)

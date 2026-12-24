@@ -7,10 +7,12 @@ Update SDK repository with deployment artifacts.
 | Requirement     | How to Get                                 |
 | --------------- | ------------------------------------------ |
 | Chain ID        | From deployment step                       |
-| Chain name      | Lowercase, e.g., `ethereum`, `arbitrum`    |
+| Chain name      | SDK slug, e.g., `mainnet`, `base-sepolia`  |
 | Deployment type | `deterministic` or `non-deterministic`     |
 | SDK path        | Usually `../sdk` relative to protocol repo |
 | Version         | From `package.json` → `v<major.minor>`     |
+
+The Comptroller has its own SDK version. For example, `@sablier/evm-utils` 2.0.0 maps to `comptroller/v1.1`.
 
 ## SDK Path Structure
 
@@ -63,13 +65,13 @@ directory for the specific protocol.
 
 Edit `<SDK_PATH>/src/evm/releases/<protocol>/<version>/deployments.ts`
 
-Note: For Utils (Comptroller), edit `<SDK_PATH>/src/evm/comptroller.ts`
+Note: For Utils (Comptroller), edit `<SDK_PATH>/src/evm/comptroller/deployments.ts`
 
 ### Utils Protocol (Comptroller)
 
 ```typescript
 get(chains.<chainName>.id, {
-  [SABLIER_COMPTROLLER]: [DEFAULT_COMPTROLLER_ADDRESS, <BLOCK_NUMBER>],
+  [manifest.SABLIER_COMPTROLLER]: [DEFAULT_ADDRESS, <BLOCK_NUMBER>],
 }),
 ```
 
@@ -112,6 +114,7 @@ get(chains.<chainName>.id, {
 get(chains.<chainName>.id, {
   [manifest.SABLIER_BOB]: ["<BOB_ADDRESS>", <BLOCK_NUMBER>],
   [manifest.SABLIER_ESCROW]: ["<ESCROW_ADDRESS>", <BLOCK_NUMBER>],
+  [manifest.SABLIER_LIDO_ADAPTER]: ["<LIDO_ADAPTER_ADDRESS>", <BLOCK_NUMBER>], // Ethereum and Sepolia only
 }),
 ```
 
